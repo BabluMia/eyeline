@@ -21,7 +21,7 @@ export const DEFAULTS: Settings = {
   fontSize: narrow ? 36 : 64,
   lineHeight: 1.45,
   width: narrow ? 100 : 78,
-  cue: 12,
+  cue: 6,
   align: 'left',
   theme: 0,
   mirrorX: false,

@@ -146,12 +146,46 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
     }
   }, [voice, s.lang, words])
 
+  // Voice target: the next word's line sits on the eyeline, nudged up by how far along
+  // the line that word is, so the text drifts continuously instead of hopping line by line.
+  const voiceTarget = useRef<number | null>(null)
   useEffect(() => {
     if (!voice) return
     const el = box.current!
     const span = el.querySelector<HTMLElement>(`[data-w="${Math.min(wordIdx, words.length - 1)}"]`)
-    if (span) el.scrollTo({ top: span.offsetTop - (el.clientHeight * s.cue) / 100, behavior: 'smooth' })
-  }, [wordIdx, voice, words.length, s.cue])
+    const line = span?.parentElement
+    if (!span || !line) return
+    const along = line.clientWidth ? clamp((span.offsetLeft - line.offsetLeft) / line.clientWidth, 0, 1) : 0
+    const next = Math.max(0, span.offsetTop - (el.clientHeight * s.cue) / 100 + along * lineH)
+    const prev = voiceTarget.current
+    if (prev !== null && next < prev && prev - next < lineH) return // recognition jitter, not a re-read
+    voiceTarget.current = next
+  }, [wordIdx, voice, words.length, s.cue, lineH])
+
+  // Glide toward the voice target every frame (exponential easing, ~0.4 s to settle).
+  useEffect(() => {
+    if (!voice) return
+    const el = box.current!
+    let last = performance.now()
+    let raf = 0
+    pos.current = el.scrollTop
+    const step = (now: number) => {
+      const dt = Math.min(now - last, 100)
+      last = now
+      if (Math.abs(el.scrollTop - pos.current) > 2) {
+        pos.current = el.scrollTop // user scrolled by hand: follow them until the next spoken word
+        voiceTarget.current = null
+      }
+      const t = voiceTarget.current
+      if (t !== null && Math.abs(t - pos.current) > 0.3) {
+        pos.current += (t - pos.current) * (1 - Math.exp(-dt / 140))
+        el.scrollTop = pos.current
+      }
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [voice])
 
   // Camera preview behind the text.
   useEffect(() => {
