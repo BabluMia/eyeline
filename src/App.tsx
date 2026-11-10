@@ -210,7 +210,7 @@ export default function App() {
 
           <Section title="Motion">
             <Slider label="Scroll speed" value={settings.speed} min={1} max={20} step={0.5} onChange={(v) => set({ speed: v })} fmt={(v) => v.toFixed(1)} />
-            <Slider label="Eyeline height" value={settings.cue} min={15} max={60} unit="%" onChange={(v) => set({ cue: v })} />
+            <Slider label="Eyeline height" value={settings.cue} min={5} max={60} unit="%" onChange={(v) => set({ cue: v })} />
             <Seg label="Countdown" value={settings.countdown} options={[[0, 'Off'], [3, '3 s'], [5, '5 s']]} onChange={(v) => set({ countdown: v })} />
           </Section>
 
