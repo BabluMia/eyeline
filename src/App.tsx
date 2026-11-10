@@ -210,7 +210,7 @@ export default function App() {
 
           <Section title="Motion">
             <Slider label="Scroll speed" value={settings.speed} min={1} max={20} step={0.5} onChange={(v) => set({ speed: v })} fmt={(v) => v.toFixed(1)} />
-            <Slider label="Eyeline height" value={settings.cue} min={5} max={60} unit="%" onChange={(v) => set({ cue: v })} />
+            <Slider label="Eyeline height" value={settings.eyeline} min={5} max={60} unit="%" onChange={(v) => set({ eyeline: v })} />
             <Seg label="Countdown" value={settings.countdown} options={[[0, 'Off'], [3, '3 s'], [5, '5 s']]} onChange={(v) => set({ countdown: v })} />
           </Section>
 
@@ -257,13 +257,13 @@ function Preview({ s, body }: { s: Settings; body: string }) {
   return (
     <div className="relative aspect-video overflow-hidden rounded-xl ring-1 ring-ink/10" style={{ background: t.bg }} aria-label="Prompter preview" role="img">
       <div className="absolute inset-0" style={{ transform: `scale(${s.mirrorX ? -1 : 1}, ${s.flipY ? -1 : 1})` }}>
-        <div className="absolute inset-x-0 font-bold" style={{ top: `${s.cue}%`, color: t.fg, fontSize: s.fontSize * k, lineHeight: s.lineHeight, textAlign: s.align }}>
+        <div className="absolute inset-x-0 font-bold" style={{ top: `${s.eyeline}%`, color: t.fg, fontSize: s.fontSize * k, lineHeight: s.lineHeight, textAlign: s.align }}>
           <div className="mx-auto px-2" style={{ width: `${s.width}%` }}>
             {body.replace(/\[[^\]]*\]/g, '').split(/\s+/).slice(0, 80).join(' ') || 'Your script appears here.'}
           </div>
         </div>
-        <div className="absolute inset-x-0 top-0" style={{ height: `${s.cue}%`, background: `linear-gradient(${t.bg}d9, ${t.bg}00)` }} />
-        <div className="absolute inset-x-0 flex items-center justify-between px-0.5" style={{ top: `${s.cue}%`, height: s.fontSize * k * s.lineHeight }}>
+        <div className="absolute inset-x-0 top-0" style={{ height: `${s.eyeline}%`, background: `linear-gradient(${t.bg}d9, ${t.bg}00)` }} />
+        <div className="absolute inset-x-0 flex items-center justify-between px-0.5" style={{ top: `${s.eyeline}%`, height: s.fontSize * k * s.lineHeight }}>
           <Arrow color={t.cue} className="h-2.5 w-2" />
           <Arrow color={t.cue} flip className="h-2.5 w-2" />
         </div>

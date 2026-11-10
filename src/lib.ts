@@ -5,7 +5,7 @@ export type Settings = {
   fontSize: number // px
   lineHeight: number
   width: number // % of screen
-  cue: number // eyeline height, % from top
+  eyeline: number // % from top. Was `cue`; renamed so values saved under the old name reset once.
   align: 'left' | 'center'
   theme: number
   mirrorX: boolean
@@ -21,7 +21,7 @@ export const DEFAULTS: Settings = {
   fontSize: narrow ? 36 : 64,
   lineHeight: 1.45,
   width: narrow ? 100 : 78,
-  cue: 6,
+  eyeline: 6,
   align: 'left',
   theme: 0,
   mirrorX: false,

@@ -61,6 +61,7 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
   const [recStart, setRecStart] = useState(0)
   const [, tick] = useState(0)
   const [msg, setMsg] = useState('')
+  const [dragging, setDragging] = useState(false)
 
   const pxPerSec = s.speed * s.fontSize * 0.12
   const speedRef = useRef(pxPerSec)
@@ -156,11 +157,11 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
     const line = span?.parentElement
     if (!span || !line) return
     const along = line.clientWidth ? clamp((span.offsetLeft - line.offsetLeft) / line.clientWidth, 0, 1) : 0
-    const next = Math.max(0, span.offsetTop - (el.clientHeight * s.cue) / 100 + along * lineH)
+    const next = Math.max(0, span.offsetTop - (el.clientHeight * s.eyeline) / 100 + along * lineH)
     const prev = voiceTarget.current
     if (prev !== null && next < prev && prev - next < lineH) return // recognition jitter, not a re-read
     voiceTarget.current = next
-  }, [wordIdx, voice, words.length, s.cue, lineH])
+  }, [wordIdx, voice, words.length, s.eyeline, lineH])
 
   // Glide toward the voice target every frame (exponential easing, ~0.4 s to settle).
   useEffect(() => {
@@ -221,7 +222,7 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
 
   const nearestWord = () => {
     const el = box.current!
-    const y = el.scrollTop + (el.clientHeight * s.cue) / 100
+    const y = el.scrollTop + (el.clientHeight * s.eyeline) / 100
     for (const span of el.querySelectorAll<HTMLElement>('[data-w]'))
       if (span.offsetTop + span.offsetHeight > y) return Number(span.dataset.w)
     return 0
@@ -349,16 +350,35 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
             className="relative mx-auto px-9 font-sans font-bold"
             style={{
               width: `${s.width}%`, minWidth: 'min(100%, 20rem)', fontSize: s.fontSize, lineHeight: s.lineHeight,
-              textAlign: s.align, paddingTop: `${s.cue}dvh`, paddingBottom: `${100 - s.cue}dvh`,
+              textAlign: s.align, paddingTop: `${s.eyeline}dvh`, paddingBottom: `${100 - s.eyeline}dvh`,
             }}
           >
             <Text lines={lines} read={voice ? wordIdx : -1} cue={theme.cue} />
           </div>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-0" style={{ height: `${s.cue}%`, background: `linear-gradient(${theme.bg}d9, ${theme.bg}00)` }} />
-        <div className="pointer-events-none absolute inset-x-0 flex items-center justify-between px-1.5" style={{ top: `${s.cue}%`, height: lineH }}>
-          <Arrow color={theme.cue} />
-          <Arrow color={theme.cue} flip />
+        <div className="pointer-events-none absolute inset-x-0 top-0" style={{ height: `${s.eyeline}%`, background: `linear-gradient(${theme.bg}d9, ${theme.bg}00)` }} />
+        <div className="pointer-events-none absolute inset-x-0 flex items-center justify-between px-1.5" style={{ top: `${s.eyeline}%`, height: lineH }}>
+          {[false, true].map((flip) => (
+            <div
+              key={String(flip)}
+              title="Drag to move the eyeline"
+              className={`pointer-events-auto flex h-full min-h-11 w-11 cursor-ns-resize touch-none items-center ${flip ? 'justify-end' : 'justify-start'}`}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId)
+                setDragging(true)
+              }}
+              onPointerMove={(e) => {
+                if (!dragging) return
+                const h = window.innerHeight
+                const y = s.flipY ? h - e.clientY : e.clientY // the stage is drawn upside down
+                set({ eyeline: Math.round(clamp(((y - lineH / 2) / h) * 100, 5, 60)) })
+              }}
+              onPointerUp={() => setDragging(false)}
+              onPointerCancel={() => setDragging(false)}
+            >
+              <Arrow color={theme.cue} flip={flip} className={`h-6 w-5 transition-transform ${dragging ? 'scale-125' : ''}`} />
+            </div>
+          ))}
         </div>
       </div>
 
