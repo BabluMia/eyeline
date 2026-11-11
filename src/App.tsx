@@ -62,7 +62,19 @@ export default function App() {
   }, [prompting])
 
   if (!active) return null
-  if (prompting) return <Prompter script={active} settings={settings} set={set} onExit={() => setPrompting(false)} />
+  if (prompting) {
+    const i = scripts.findIndex((s) => s.id === active.id)
+    // Wraps around: next on the last script goes to the first, previous on the first goes to the last.
+    const go = (d: number) => {
+      if (scripts.length < 2) return undefined
+      const s = scripts[(i + d + scripts.length) % scripts.length]
+      return () => setActiveId(s.id)
+    }
+    return (
+      <Prompter script={active} position={`${i + 1}/${scripts.length}`} onPrev={go(-1)} onNext={go(1)}
+        settings={settings} set={set} onExit={() => setPrompting(false)} />
+    )
+  }
 
   const update = (p: Partial<Script>) =>
     setScripts((l) => l.map((s) => (s.id === active.id ? { ...s, ...p, updatedAt: Date.now() } : s)))
@@ -235,7 +247,7 @@ export default function App() {
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
               {[
                 ['Space', 'Play / pause'], ['↑ ↓', 'Speed'], ['← →', 'Back / forward a line'], ['− +', 'Text size'],
-                ['Home', 'Back to top'], ['V', 'Voice follow'], ['C', 'Camera'], ['R', 'Record take'],
+                ['Home', 'Back to top'], ['N / P', 'Next / previous script'], ['V','Voice follow'], ['C', 'Camera'], ['R', 'Record take'],
                 ['M / U', 'Mirror / upside down'], ['F', 'Full screen'], ['Esc', 'Back to editor'],
               ].map(([k, d]) => (
                 <div key={k} className="contents">

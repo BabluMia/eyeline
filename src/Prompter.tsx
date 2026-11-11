@@ -1,10 +1,18 @@
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import {
-  Camera, Circle, FlipHorizontal2, FlipVertical2, Maximize, Mic, Minus, Pause, Play, Plus, RotateCcw, X,
+  Camera, ChevronLeft, ChevronRight, Circle, FlipHorizontal2, FlipVertical2, Maximize, Mic, Minus, Pause, Play, Plus, RotateCcw, X,
 } from 'lucide-react'
 import { THEMES, matchWords, mmss, norm, tokenize, type Script, type Settings, type Tok } from './lib.ts'
 
-type Props = { script: Script; settings: Settings; set: (p: Partial<Settings>) => void; onExit: () => void }
+type Props = {
+  script: Script
+  position: string // e.g. "2/5"
+  onPrev?: () => void // undefined when there's only one script
+  onNext?: () => void
+  settings: Settings
+  set: (p: Partial<Settings>) => void
+  onExit: () => void
+}
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
@@ -41,7 +49,7 @@ const Text = memo(function Text({ lines, read, cue }: { lines: Tok[][]; read: nu
   )
 })
 
-export default function Prompter({ script, settings: s, set, onExit }: Props) {
+export default function Prompter({ script, position, onPrev, onNext, settings: s, set, onExit }: Props) {
   const theme = THEMES[s.theme] ?? THEMES[0]
   const { lines, words } = useMemo(() => tokenize(script.body), [script.body])
   const box = useRef<HTMLDivElement>(null)
@@ -244,6 +252,16 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
     pos.current = 0
     box.current?.scrollTo({ top: 0 })
   }
+
+  // Switched script (N / P): back to the top, paused, ready for Space. Camera, recording and voice keep running.
+  const shownId = useRef(script.id)
+  useEffect(() => {
+    if (shownId.current === script.id) return
+    shownId.current = script.id
+    restart()
+    voiceTarget.current = null
+    setMsg(script.title.trim() || 'Untitled script')
+  }, [script.id])
   const nudge = (dir: number) => box.current?.scrollBy({ top: dir * lineH, behavior: 'smooth' })
   const speed = (d: number) => set({ speed: clamp(s.speed + d, 1, 20) })
   const size = (d: number) => set({ fontSize: clamp(s.fontSize + d, 20, 160) })
@@ -312,7 +330,7 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
         ' ': toggle, ArrowUp: () => speed(0.5), ArrowDown: () => speed(-0.5),
         ArrowLeft: () => nudge(-1), ArrowRight: () => nudge(1),
         '+': () => size(4), '=': () => size(4), '-': () => size(-4),
-        Home: restart, m: () => set({ mirrorX: !s.mirrorX }), u: () => set({ flipY: !s.flipY }),
+        Home: restart, n: () => onNext?.(), p: () => onPrev?.(), m: () => set({ mirrorX: !s.mirrorX }), u: () => set({ flipY: !s.flipY }),
         v: toggleVoice, c: () => void toggleCam(), r: () => void toggleRec(), f: fullscreen, Escape: exit,
       }
       const fn = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key]
@@ -423,6 +441,14 @@ export default function Prompter({ script, settings: s, set, onExit }: Props) {
             {playing || count ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="translate-x-px" />}
           </button>
           <Step label="Speed" hint="↑ ↓" value={s.speed.toFixed(1)} onDec={() => speed(-0.5)} onInc={() => speed(0.5)} />
+          <div className="flex items-center rounded-full bg-white/5">
+            <Btn label="Previous script" k="P" disabled={!onPrev} onClick={() => onPrev?.()}><ChevronLeft size={18} /></Btn>
+            <div className="w-11 text-center leading-none">
+              <div className="font-mono text-sm tabular-nums">{position}</div>
+              <div className="mt-0.5 font-mono text-[9px] tracking-widest text-white/45 uppercase">Script</div>
+            </div>
+            <Btn label="Next script" k="N" disabled={!onNext} onClick={() => onNext?.()}><ChevronRight size={18} /></Btn>
+          </div>
           <Step label="Size" hint="− +" value={String(s.fontSize)} onDec={() => size(-4)} onInc={() => size(4)} />
           <Sep />
           <Btn label="Mirror" k="M" on={s.mirrorX} onClick={() => set({ mirrorX: !s.mirrorX })}><FlipHorizontal2 size={18} /></Btn>
@@ -448,11 +474,11 @@ const blurAfter = (fn: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
   if (e.detail > 0) e.currentTarget.blur()
 }
 
-function Btn({ label, k, on, onClick, children }: { label: string; k?: string; on?: boolean; onClick: () => void; children: ReactNode }) {
+function Btn({ label, k, on, disabled, onClick, children }: { label: string; k?: string; on?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
-      type="button" onClick={blurAfter(onClick)} aria-label={label} aria-pressed={on} title={k ? `${label} (${k})` : label}
-      className={`grid size-10 place-items-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cue ${on ? 'bg-white text-black' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
+      type="button" onClick={blurAfter(onClick)} aria-label={label} aria-pressed={on} disabled={disabled} title={k ? `${label} (${k})` : label}
+      className={`grid size-10 place-items-center rounded-full transition disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cue ${on ? 'bg-white text-black' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
     >
       {children}
     </button>
