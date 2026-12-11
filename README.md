@@ -4,6 +4,31 @@ A teleprompter that runs in your browser. Write a script, keep your eyes on the 
 
 **Live app: https://eyeline.agencio.xyz/**
 
+## Screenshots
+
+**Editor** – your scripts, the text and the settings in one place.
+
+![Eyeline editor with the script list, script text and settings panel](docs/screenshots/editor.png)
+
+**Prompter** – full-screen reading with the eyeline arrows and controls.
+
+![Eyeline prompter view with large script text, eyeline arrows and control bar](docs/screenshots/prompter.png)
+
+**On a phone**
+
+<img src="docs/screenshots/mobile.png" alt="Eyeline prompter on a phone screen" width="260">
+
+## How to use
+
+1. Open [eyeline.agencio.xyz](https://eyeline.agencio.xyz/) in your browser. Use Chrome or Edge if you want voice follow.
+2. Press **+** to start a new script, or use the import button to load a `.txt` or `.md` file. Put notes to yourself in `[square brackets]`.
+3. Set the text size, colors, scroll speed, eyeline height and countdown in the settings panel.
+4. Press **Start prompting** (`Ctrl` / `⌘` + `Enter`).
+5. Drag the amber arrows so the reading line sits just under your camera.
+6. Press `Space` to start scrolling, or `V` to let the script follow your voice. Allow the microphone when asked.
+7. Press `C` to see yourself and `R` to record. Press `R` again to stop; the take is saved to your downloads.
+8. Press `Esc` to go back to the editor.
+
 ## Features
 
 - **Script library** – write, import (`.txt`, `.md`), reorder and delete scripts. Switch between them while prompting.
