@@ -65,3 +65,7 @@ docker run -p 3000:3000 eyeline
 ## Built with
 
 React, TypeScript, Tailwind CSS, Vite and Lucide icons.
+
+## License
+
+[MIT](LICENSE)
