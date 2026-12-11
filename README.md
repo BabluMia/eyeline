@@ -94,3 +94,7 @@ React, TypeScript, Tailwind CSS, Vite and Lucide icons.
 ## License
 
 [MIT](LICENSE)
+
+## Credits
+
+Design & developed by [Agencio](https://agencio.xyz).
