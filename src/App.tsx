@@ -259,6 +259,17 @@ export default function App() {
           </Section>
         </aside>
       </div>
+
+      <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-rule px-4 py-4 text-sm text-slate">
+        <span>© 2026 Eyeline</span>
+        <span aria-hidden>·</span>
+        <span>Design &amp; Developed by</span>
+        <a href="https://agencio.xyz" target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 font-bold text-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+          <img src="/agencio-mark.png" alt="" width={24} height={18} />
+          Agencio
+        </a>
+      </footer>
     </div>
   )
 }
